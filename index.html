@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>⚡ NEON CALCULATOR | CYBERPUNK EDITION ⚡</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* prevent accidental selection, better for key sounds */
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #03050b);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Orbitron', 'Share Tech Mono', 'Courier New', monospace;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* animated neon pulse background (glitchy / sci-fi flow) */
+        body::before {
+            content: "";
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: repeating-linear-gradient(
+                45deg,
+                rgba(0, 255, 255, 0.02) 0px,
+                rgba(0, 255, 255, 0.02) 2px,
+                rgba(255, 0, 255, 0.02) 2px,
+                rgba(255, 0, 255, 0.02) 6px
+            );
+            animation: holographicShift 18s infinite linear;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes holographicShift {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(4%, 4%) rotate(2deg); }
+        }
+
+        /* glassmorphism central panel */
+        .calculator {
+            position: relative;
+            z-index: 10;
+            backdrop-filter: blur(12px);
+            background: rgba(8, 12, 25, 0.55);
+            border-radius: 3rem;
+            padding: 1.8rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(0, 255, 255, 0.2), 0 0 15px rgba(0, 255, 255, 0.3);
+            border: 1px solid rgba(0, 255, 255, 0.4);
+            transition: all 0.2s ease;
+            width: 100%;
+            max-width: 480px;
+        }
+
+        /* sci-fi display screen */
+        .display-wrap {
+            background: #010514;
+            border-radius: 2rem;
+            padding: 0.3rem;
+            margin-bottom: 2rem;
+            box-shadow: inset 0 0 12px rgba(0, 255, 255, 0.4), 0 0 8px cyan;
+            border: 1px solid cyan;
+        }
+
+        .calc-display {
+            background: #000000cc;
+            border-radius: 1.6rem;
+            padding: 1rem 1.5rem;
+            text-align: right;
+            font-size: 2.8rem;
+            font-weight: bold;
+            font-family: 'Orbitron', monospace;
+            letter-spacing: 3px;
+            color: #0ff;
+            text-shadow: 0 0 6px cyan, 0 0 12px #00aaff;
+            word-wrap: break-word;
+            word-break: break-word;
+            min-height: 110px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            transition: all 0.1s ease;
+            border: none;
+        }
+
+        /* expression small line */
+        .expression {
+            font-size: 1rem;
+            color: #9cfeff;
+            text-shadow: 0 0 2px cyan;
+            letter-spacing: 1px;
+            opacity: 0.8;
+            margin-top: 6px;
+            padding: 0 0.5rem;
+            text-align: right;
+            font-family: monospace;
+        }
+
+        /* button grid (sci-fi layout) */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        /* glassmorphic neomorphic buttons */
+        .btn {
+            background: rgba(12, 20, 35, 0.75);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(0, 255, 255, 0.5);
+            border-radius: 1.8rem;
+            padding: 1rem 0;
+            font-size: 1.7rem;
+            font-weight: bold;
+            font-family: 'Orbitron', monospace;
+            color: #cffbff;
+            text-shadow: 0 0 1px cyan;
+            cursor: pointer;
+            transition: all 0.12s linear;
+            box-shadow: 0 5px 0px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0px rgba(0, 0, 0, 0.5);
+        }
+
+        /* hover neon glow */
+        .btn:hover {
+            background: rgba(0, 255, 255, 0.2);
+            border-color: cyan;
+            box-shadow: 0 0 12px cyan, 0 0 20px #0ff, inset 0 0 5px rgba(0,255,255,0.5);
+            text-shadow: 0 0 8px cyan;
+            color: #fff;
+        }
+
+        /* special operator buttons */
+        .operator {
+            color: #ff44ee;
+            text-shadow: 0 0 4px #ff33cc;
+            border-color: #ff33cc;
+        }
+        .operator:hover {
+            background: rgba(255, 51, 204, 0.25);
+            box-shadow: 0 0 12px #ff44ee, 0 0 8px #ff33cc;
+            border-color: #ff66ff;
+            color: #fff0ff;
+        }
+
+        .equals {
+            background: linear-gradient(145deg, #0f2a4a, #061530);
+            color: #0ff;
+            border-color: cyan;
+            box-shadow: 0 0 5px cyan;
+        }
+
+        .equals:hover {
+            background: #0ff2aa30;
+            box-shadow: 0 0 18px cyan, 0 0 26px #0ff;
+        }
+
+        .clear, .delete {
+            color: #ffa86e;
+            border-color: #ff914d;
+        }
+        .clear:hover, .delete:hover {
+            background: #ff5e0033;
+            box-shadow: 0 0 12px #ff884d;
+        }
+
+        /* responsive adaptation */
+        @media (max-width: 550px) {
+            .calculator {
+                padding: 1rem;
+            }
+            .btn {
+                padding: 0.8rem 0;
+                font-size: 1.4rem;
+            }
+            .calc-display {
+                font-size: 2rem;
+                padding: 0.8rem 1rem;
+                min-height: 80px;
+            }
+            .buttons {
+                gap: 10px;
+            }
+        }
+
+        /* tiny flicker animation */
+        @keyframes flicker {
+            0% { opacity: 1; text-shadow: 0 0 4px cyan; }
+            50% { opacity: 0.9; text-shadow: 0 0 12px #0ff, 0 0 2px blue; }
+            100% { opacity: 1; text-shadow: 0 0 4px cyan; }
+        }
+
+        .calc-display {
+            animation: flicker 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <div class="display-wrap">
+        <div class="calc-display" id="displayScreen">0</div>
+        <div class="expression" id="expressionPreview"></div>
+    </div>
+    <div class="buttons">
+        <!-- Row 1 -->
+        <button class="btn clear" data-action="clear">C</button>
+        <button class="btn delete" data-action="delete">⌫</button>
+        <button class="btn operator" data-op="%">%</button>
+        <button class="btn operator" data-op="/">÷</button>
+        
+        <!-- Row 2 -->
+        <button class="btn number" data-num="7">7</button>
+        <button class="btn number" data-num="8">8</button>
+        <button class="btn number" data-num="9">9</button>
+        <button class="btn operator" data-op="*">×</button>
+        
+        <!-- Row 3 -->
+        <button class="btn number" data-num="4">4</button>
+        <button class="btn number" data-num="5">5</button>
+        <button class="btn number" data-num="6">6</button>
+        <button class="btn operator" data-op="-">-</button>
+        
+        <!-- Row 4 -->
+        <button class="btn number" data-num="1">1</button>
+        <button class="btn number" data-num="2">2</button>
+        <button class="btn number" data-num="3">3</button>
+        <button class="btn operator" data-op="+">+</button>
+        
+        <!-- Row 5 -->
+        <button class="btn number" data-num="0">0</button>
+        <button class="btn number" data-num=".">.</button>
+        <button class="btn equals" data-action="equals">=</button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // --- sci-fi ui elements ---
+        const displayMain = document.getElementById('displayScreen');
+        const expressionSpan = document.getElementById('expressionPreview');
+        
+        // --- calculator core state ---
+        let currentInput = "0";        // current visual number being typed
+        let previousValue = null;       // stored left operand
+        let currentOperator = null;      // operator waiting
+        let pendingEquals = false;       // flag to reset after equals
+        let lastResultWasError = false;   // avoid chain errors
+
+        // --- helper: update display (primary & expression)
+        function updateDisplay() {
+            // format main number without trailing unnecessary zeros but keep decimals
+            let mainText = currentInput;
+            if (mainText === "") mainText = "0";
+            // avoid too long sci-fi overflow but keep readable
+            if (mainText.length > 20 && !mainText.includes('e')) {
+                // numeric cut if extremely long decimals but okay
+                mainText = parseFloat(mainText).toString();
+                if (mainText.length > 20) mainText = mainText.slice(0, 18);
+            }
+            displayMain.innerText = mainText;
+            
+            // build expression preview
+            let expr = "";
+            if (previousValue !== null && currentOperator !== null) {
+                let left = formatPreviewNumber(previousValue);
+                let opSym = currentOperator === '*' ? '×' : (currentOperator === '/' ? '÷' : currentOperator);
+                expr = `${left} ${opSym} ${currentInput === "" ? "?" : currentInput}`;
+            } else if (previousValue !== null && currentOperator === null && !pendingEquals) {
+                // idle after equals? show nothing but optional
+                expr = `${formatPreviewNumber(previousValue)} =`;
+            } else {
+                expr = "";
+            }
+            expressionSpan.innerText = expr;
+        }
+
+        function formatPreviewNumber(num) {
+            if (num === null || num === undefined) return "";
+            let str = num.toString();
+            if (str.length > 14) str = parseFloat(num).toFixed(8);
+            return str;
+        }
+        
+        // --- sound effect (Web Audio - synthetic beep, no external files, pure JS) ---
+        function playClickSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                oscillator.type = 'sine';
+                oscillator.frequency.value = 880; // crisp beep
+                gainNode.gain.value = 0.12;
+                oscillator.start();
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.15);
+                oscillator.stop(audioCtx.currentTime + 0.12);
+                // ensure context resumes if needed
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch(e) { /* silent fail, just no sound on unsupported */ }
+        }
+        
+        // optional light flicker on press: animate display briefly
+        function flashEffect() {
+            displayMain.style.transition = "text-shadow 0.05s";
+            displayMain.style.textShadow = "0 0 16px #0ff, 0 0 28px cyan";
+            setTimeout(() => {
+                displayMain.style.textShadow = "";
+            }, 100);
+        }
+        
+        // --- evaluation logic with safe error handling, division by zero -> "ERROR"
+        function evaluateExpression(left, operator, rightNum) {
+            let result = null;
+            const a = parseFloat(left);
+            const b = parseFloat(rightNum);
+            if (isNaN(a) || isNaN(b)) return null;
+            switch(operator) {
+                case '+': result = a + b; break;
+                case '-': result = a - b; break;
+                case '*': result = a * b; break;
+                case '/': 
+                    if (b === 0) return "ERROR";
+                    result = a / b; 
+                    break;
+                case '%': result = a % b; break;
+                default: return null;
+            }
+            // handle floating precision rounding
+            if (typeof result === 'number') {
+                if (Math.abs(result) > 1e12) result = result.toExponential(8);
+                else if (Math.abs(result) < 1e-9 && result !== 0) result = result.toExponential(8);
+                else result = parseFloat(result.toFixed(8));
+            }
+            return result;
+        }
+        
+        // reset everything to fresh state
+        function allClear() {
+            currentInput = "0";
+            previousValue = null;
+            currentOperator = null;
+            pendingEquals = false;
+            lastResultWasError = false;
+            updateDisplay();
+        }
+        
+        // delete last character (backspace)
+        function deleteLast() {
+            if (lastResultWasError) {
+                allClear();
+                lastResultWasError = false;
+                return;
+            }
+            if (pendingEquals) {
+                // after equals, start fresh typing
+                currentInput = "0";
+                previousValue = null;
+                currentOperator = null;
+                pendingEquals = false;
+                updateDisplay();
+                return;
+            }
+            if (currentInput.length === 1 || (currentInput === "0" && currentInput.length===1)) {
+                currentInput = "0";
+            } else if (currentInput.length > 1) {
+                currentInput = currentInput.slice(0, -1);
+                if (currentInput === "-" || currentInput === "") currentInput = "0";
+            }
+            updateDisplay();
+        }
+        
+        // handle number / decimal point
+        function inputNumber(char) {
+            if (lastResultWasError) {
+                allClear();
+                lastResultWasError = false;
+            }
+            if (pendingEquals) {
+                // start new expression after equals
+                currentInput = "0";
+                previousValue = null;
+                currentOperator = null;
+                pendingEquals = false;
+            }
+            
+            // decimal point logic
+            if (char === '.') {
+                if (currentInput.includes('.')) return;
+                if (currentInput === "" || currentInput === "0") {
+                    currentInput = "0.";
+                } else {
+                    currentInput += ".";
+                }
+                updateDisplay();
+                return;
+            }
+            
+            // regular digit
+            if (currentInput === "0" && !currentInput.includes('.')) {
+                currentInput = char;
+            } else {
+                currentInput += char;
+            }
+            // limit length to avoid huge numbers, but keep reasonable
+            if (currentInput.length > 18 && !currentInput.includes('e')) {
+                currentInput = currentInput.slice(0, 18);
+            }
+            updateDisplay();
+        }
+        
+        // handling operator click: + - * / %
+        function setOperator(op) {
+            playClickSound();
+            flashEffect();
+            
+            if (lastResultWasError) {
+                allClear();
+                lastResultWasError = false;
+            }
+            
+            // if equals was pending and now operator: we treat previousValue as the displayed value
+            if (pendingEquals) {
+                previousValue = parseFloat(currentInput);
+                pendingEquals = false;
+            }
+            
+            // if we already have an operator and there is a previous value, compute first
+            if (currentOperator !== null && previousValue !== null && !pendingEquals) {
+                let result = evaluateExpression(previousValue, currentOperator, currentInput);
+                if (result === "ERROR") {
+                    displayMain.innerText = "⚠️ ERROR";
+                    expressionSpan.innerText = "Division by zero";
+                    previousValue = null;
+                    currentOperator = null;
+                    currentInput = "0";
+                    lastResultWasError = true;
+                    updateDisplay();
+                    return;
+                }
+                if (typeof result === 'number') {
+                    previousValue = result;
+                    currentInput = result.toString();
+                    updateDisplay();
+                } else {
+                    previousValue = null;
+                    currentInput = "0";
+                    updateDisplay();
+                }
+            } else if (previousValue === null) {
+                // first operator after a number
+                previousValue = parseFloat(currentInput);
+            }
+            // set new operator
+            currentOperator = op;
+            // reset current input for next number
+            currentInput = "";
+            pendingEquals = false;
+            updateDisplay();
+        }
+        
+        // equals action
+        function computeEquals() {
+            playClickSound();
+            flashEffect();
+            
+            if (lastResultWasError) {
+                allClear();
+                lastResultWasError = false;
+                return;
+            }
+            
+            // if no operator or missing operand, just keep current
+            if (currentOperator === null || previousValue === null) {
+                if (previousValue !== null && currentOperator === null) {
+                    // nothing to compute, just keep state
+                } else if (currentInput !== "" && previousValue === null) {
+                    previousValue = parseFloat(currentInput);
+                }
+                pendingEquals = true;
+                updateDisplay();
+                return;
+            }
+            
+            // handle if currentInput empty (like pressing equals after operator)
+            let rightOperand = currentInput === "" ? previousValue : currentInput;
+            let result = evaluateExpression(previousValue, currentOperator, rightOperand);
+            
+            if (result === "ERROR") {
+                displayMain.innerText = "! DIV/0 !";
+                expressionSpan.innerText = "❌ ERROR: divide by zero";
+                currentInput = "0";
+                previousValue = null;
+                currentOperator = null;
+                lastResultWasError = true;
+                pendingEquals = false;
+                updateDisplay();
+                return;
+            }
+            
+            if (typeof result === 'number') {
+                // format result: trim unnecessary decimals
+                let resultStr = result.toString();
+                if (resultStr.includes('e')) {
+                    // keep scientific sleek
+                    currentInput = resultStr;
+                } else {
+                    currentInput = parseFloat(resultStr).toString();
+                }
+                previousValue = result;
+                // keep result for possible next operation
+                currentOperator = null;
+                pendingEquals = true;   // next digit will start fresh chain
+                lastResultWasError = false;
+                updateDisplay();
+            } else {
+                // fallback error
+                currentInput = "0";
+                previousValue = null;
+                currentOperator = null;
+                updateDisplay();
+            }
+        }
+        
+        // percent shortcut (special: operate on current number %)
+        function applyPercent() {
+            playClickSound();
+            if (lastResultWasError) allClear();
+            if (pendingEquals) {
+                pendingEquals = false;
+            }
+            let num = parseFloat(currentInput);
+            if (isNaN(num)) num = 0;
+            let percentVal = num / 100;
+            currentInput = percentVal.toString();
+            // if we have operator and previous value? not typical in most calculators, but we avoid side effects
+            // We'll just replace current number
+            updateDisplay();
+        }
+        
+        // --- keyboard support mapping ---
+        function handleKeyboard(e) {
+            const key = e.key;
+            // prevent unwanted page scrolling or form submission
+            const controlKeys = ['Backspace', 'Delete', 'Enter', 'Escape', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];
+            if (controlKeys.includes(key)) {
+                e.preventDefault();
+            }
+            // numbers & decimal
+            if (/^[0-9]$/.test(key)) {
+                e.preventDefault();
+                inputNumber(key);
+                playClickSound();
+                flashEffect();
+            } else if (key === '.') {
+                e.preventDefault();
+                inputNumber('.');
+                playClickSound();
+                flashEffect();
+            } else if (key === '+' || key === '-') {
+                e.preventDefault();
+                setOperator(key);
+            } else if (key === '*') {
+                e.preventDefault();
+                setOperator('*');
+            } else if (key === '/') {
+                e.preventDefault();
+                setOperator('/');
+            } else if (key === '%') {
+                e.preventDefault();
+                applyPercent();
+            } else if (key === 'Enter' || key === '=') {
+                e.preventDefault();
+                computeEquals();
+            } else if (key === 'Backspace') {
+                e.preventDefault();
+                deleteLast();
+                playClickSound();
+                flashEffect();
+            } else if (key === 'Delete' || key === 'Escape') {
+                e.preventDefault();
+                allClear();
+                playClickSound();
+                flashEffect();
+            } else if (key === 'c' || key === 'C') {
+                e.preventDefault();
+                allClear();
+                playClickSound();
+                flashEffect();
+            }
+        }
+        
+        // --- attach event listeners to buttons (HTMLCollection)
+        function attachEvents() {
+            // numbers
+            document.querySelectorAll('.number').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    playClickSound();
+                    flashEffect();
+                    const numVal = btn.getAttribute('data-num');
+                    if (numVal) inputNumber(numVal);
+                });
+            });
+            // operators
+            document.querySelectorAll('.operator').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const op = btn.getAttribute('data-op');
+                    if (op === '%') {
+                        applyPercent();
+                    } else if (op === '/' || op === '*' || op === '-' || op === '+') {
+                        setOperator(op);
+                    } else {
+                        setOperator(op);
+                    }
+                });
+            });
+            // clear, delete, equals
+            const clearBtn = document.querySelector('.clear');
+            if (clearBtn) clearBtn.addEventListener('click', () => { playClickSound(); flashEffect(); allClear(); });
+            const deleteBtn = document.querySelector('.delete');
+            if (deleteBtn) deleteBtn.addEventListener('click', () => { playClickSound(); flashEffect(); deleteLast(); });
+            const equalsBtn = document.querySelector('.equals');
+            if (equalsBtn) equalsBtn.addEventListener('click', () => computeEquals());
+        }
+        
+        // handle AudioContext autoplay policy: initialize after first user interaction
+        // this ensures sound works without blocking. We'll also prime on any click.
+        let audioUnlocked = false;
+        function unlockAudio() {
+            if (audioUnlocked) return;
+            const tempCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (tempCtx.state === 'suspended') {
+                tempCtx.resume().then(() => {
+                    audioUnlocked = true;
+                    tempCtx.close();
+                }).catch(()=>{});
+            } else {
+                audioUnlocked = true;
+                tempCtx.close();
+            }
+        }
+        document.body.addEventListener('click', unlockAudio, { once: true });
+        
+        // initialization
+        function init() {
+            attachEvents();
+            window.addEventListener('keydown', handleKeyboard);
+            allClear();   // start with zero display
+        }
+        
+        init();
+    })();
+</script>
+</body>
+</html>
